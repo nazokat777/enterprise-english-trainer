@@ -90,7 +90,7 @@ void main() {
     final first = s.current!;
     await s.answer(false);
     expect(s.mistakes, 1);
-    // 18 + 1 qaytarilgan.
+    // 18 + 1 qaytarilgan + 1 tasdiqlovchi (boshqa shaklda).
     var seen = 0;
     var again = false;
     while (!s.isDone) {
@@ -100,7 +100,7 @@ void main() {
       seen++;
     }
     expect(again, isTrue);
-    expect(seen, 18);
+    expect(seen, 19);
     expect(m.allStrong(l.itemIds), isTrue);
   });
 

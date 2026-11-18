@@ -382,6 +382,10 @@ void main() {
           final txt = find.descendant(of: f, matching: find.byType(Text));
           if (txt.evaluate().isEmpty) continue;
           if (t.widget<Text>(txt.first).data != ch) continue;
+          // Pastda "Bilmayman" paneli turibdi - plitka ekrandan tashqarida
+          // qolishi mumkin: avval ko'rinadigan qilamiz.
+          await t.ensureVisible(f);
+          await t.pump();
           await t.tap(f);
           await t.pump();
           break;

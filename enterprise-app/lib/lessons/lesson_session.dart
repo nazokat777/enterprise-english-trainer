@@ -187,9 +187,29 @@ class LessonSession {
     if (!ok) {
       _mistakes += 1;
       mistakenIds.add(q.itemId);
+      _confirm[q.itemId] = 2;
       _requeue(q);
+    } else if ((_confirm[q.itemId] ?? 0) > 0) {
+      // Xatodan keyin bir marta to'g'ri topish yetmaydi: tasodif bo'lishi
+      // mumkin. Oradan ancha vaqt o'tgach, BOSHQA shaklda yana so'raladi.
+      _confirm[q.itemId] = _confirm[q.itemId]! - 1;
+      if (_confirm[q.itemId]! > 0) _requeueLater(q);
     }
     _pos += 1;
+  }
+
+  /// Xato qilingan so'zning qaytadan tasdiqlanishi kerak bo'lgan qismi.
+  final Map<String, int> _confirm = {};
+
+  void _requeueLater(DrillQuestion q) {
+    final src = _sourceOf(q.itemId);
+    if (src == null) return;
+    final f = q.format == AskFormat.produce ? AskFormat.build : AskFormat.produce;
+    final next = buildQuestion(src, f, _poolFor(src), _rnd) ??
+        buildQuestion(src, q.format, _poolFor(src), _rnd);
+    if (next == null) return;
+    final at = (_pos + 7).clamp(0, _queue.length);
+    _queue.insert(at, next);
   }
 
   /// Xato so'z 2 savoldan keyin o'sha shaklda qaytadi — yangi

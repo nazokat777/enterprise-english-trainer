@@ -42,6 +42,10 @@ class _ExamScreenState extends State<ExamScreen> {
   final Set<String> _firstTryOk = {};
   final Set<String> _failed = {};
   final Set<String> _seen = {};
+
+  /// Xato qilingan band yana necha marta TO'G'RI topilishi kerak. Bir marta
+  /// tasodifan topish yodlash emas - shuning uchun ikki marta.
+  final Map<String, int> _need = {};
   bool? _result;
   ExamResult? _saved;
 
@@ -93,7 +97,13 @@ class _ExamScreenState extends State<ExamScreen> {
     await Future.delayed(Duration(milliseconds: it.task != null ? 0 : (ok ? 500 : 1300)));
     if (!mounted) return;
     setState(() {
-      if (!ok) _queue.add(it); // navbat oxiriga
+      if (!ok) {
+        _need[it.id] = 2;
+        _queue.add(it); // navbat oxiriga
+      } else if ((_need[it.id] ?? 0) > 0) {
+        _need[it.id] = _need[it.id]! - 1;
+        if (_need[it.id]! > 0) _queue.add(it); // yana bir marta tasdiqlansin
+      }
       _pos += 1;
       _result = null;
     });

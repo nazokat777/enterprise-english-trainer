@@ -9,6 +9,7 @@ import '../../theme.dart';
 import '../../services/tts.dart';
 import '../../teach/question_card.dart';
 import '../../widgets/correct_burst.dart';
+import '../../widgets/help_skip.dart';
 import '../../widgets/pressable3d.dart';
 import '../pack/pack_flow.dart' show RoundPlay;
 import 'homework_model.dart';
@@ -317,6 +318,29 @@ class _QuestionCardState extends State<_QuestionCard> {
     });
   }
 
+  /// BILMAYMAN: to'g'ri javob ko'rsatiladi, so'z xato hisoblanadi va
+  /// tuzatish raundida yana so'raladi.
+  void _help() {
+    if (_locked) return;
+    setState(() {
+      _chosen = ' ';
+      _locked = true;
+    });
+    widget.onAnswered(false);
+    Tts.instance.speak(q.word.en, id: 'hw');
+    Future.delayed(const Duration(milliseconds: 1900), () {
+      if (mounted) widget.onNext();
+    });
+  }
+
+  /// O'TKAZISh: savol xato sanaladi, so'z oxirida qayta so'raladi.
+  void _skip() {
+    if (_locked) return;
+    setState(() => _locked = true);
+    widget.onAnswered(false);
+    widget.onNext();
+  }
+
   @override
   Widget build(BuildContext context) {
     if (q.kind == QuestionKind.construct) {
@@ -331,6 +355,19 @@ class _QuestionCardState extends State<_QuestionCard> {
         },
       );
     }
+    return Column(
+      children: [
+        Expanded(child: _choiceList(context)),
+        HelpSkipBar(
+          onHelp: _locked ? null : _help,
+          onSkip: _locked ? null : _skip,
+          skipHint: "so'z xato sanaladi va oxirida qayta so'raladi",
+        ),
+      ],
+    );
+  }
+
+  Widget _choiceList(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       children: [
@@ -513,8 +550,34 @@ class _ConstructBodyState extends State<_ConstructBody> {
     widget.onDone(ok); // ball + keyingiga o'tish (kechikish ota-widget'da)
   }
 
+  /// BILMAYMAN: to'g'ri yozilishi ko'rsatiladi (xato sanaladi).
+  void _help() {
+    if (_result != null) return;
+    setState(() => _result = false);
+    Tts.instance.speak(widget.word.en, id: 'hw');
+    widget.onDone(false);
+  }
+
+  /// O'TKAZISh: xato sanaladi, keyingisiga o'tiladi.
+  void _skip() {
+    if (_result != null) return;
+    setState(() => _result = false);
+    widget.onDone(false);
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Column(
+        children: [
+          Expanded(child: _content(context)),
+          HelpSkipBar(
+            onHelp: _result == null ? _help : null,
+            onSkip: _result == null ? _skip : null,
+            skipHint: "so'z xato sanaladi va oxirida qayta so'raladi",
+          ),
+        ],
+      );
+
+  Widget _content(BuildContext context) {
     final sep = widget.word.en.trim().contains(' ') ? ' ' : '';
     final built = _picked.map((k) => _tiles[k]).join(sep);
     final long = _target.length > 12;
@@ -900,6 +963,30 @@ class _CorrectionRoundState extends State<_CorrectionRound> {
     });
   }
 
+  /// BILMAYMAN: javob ko'rsatiladi, so'z navbat oxiriga qaytadi.
+  void _help() {
+    final target = _target;
+    if (_chosen != null) return;
+    setState(() => _chosen = ' ');
+    Tts.instance.speak(target.en, id: 'fix');
+    Future.delayed(const Duration(milliseconds: 1900), () {
+      if (!mounted) return;
+      setState(() {
+        _queue.add(target);
+        _advance();
+      });
+    });
+  }
+
+  /// O'TKAZISh: so'z navbat oxiriga qaytadi.
+  void _skip() {
+    if (_chosen != null) return;
+    setState(() {
+      _queue.add(_target);
+      _advance();
+    });
+  }
+
   void _advance() {
     _i += 1;
     if (_i >= _queue.length) {
@@ -910,7 +997,18 @@ class _CorrectionRoundState extends State<_CorrectionRound> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Column(
+        children: [
+          Expanded(child: _content(context)),
+          HelpSkipBar(
+            onHelp: _chosen == null ? _help : null,
+            onSkip: _chosen == null ? _skip : null,
+            skipHint: "so'z oxirida qayta so'raladi",
+          ),
+        ],
+      );
+
+  Widget _content(BuildContext context) {
     final target = _target;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),

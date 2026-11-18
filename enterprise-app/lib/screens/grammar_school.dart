@@ -383,6 +383,10 @@ class _GsRuleScreenState extends State<GsRuleScreen> {
   late final List<int?> _picked =
       List<int?>.filled(widget.rule.quiz.length, null);
 
+  /// "Bilmayman" bosilgan savollar: to'g'ri javob ko'rsatiladi, lekin
+  /// o'rganildi belgisi uchun baribir o'zi to'g'ri variantni bosishi kerak.
+  final Set<int> _revealed = {};
+
   void _check() {
     for (var i = 0; i < _picked.length; i++) {
       if (_picked[i] != widget.rule.quiz[i].answer) return;
@@ -549,6 +553,28 @@ class _GsRuleScreenState extends State<GsRuleScreen> {
                           ),
                       ],
                     ),
+                    if (_picked[i] != r.quiz[i].answer && !_revealed.contains(i))
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: () => setState(() => _revealed.add(i)),
+                          icon: const Icon(Icons.lightbulb_outline_rounded,
+                              size: 18),
+                          label: const Text("Bilmayman - javobni ko'rsat"),
+                        ),
+                      ),
+                    if (_revealed.contains(i) && _picked[i] != r.quiz[i].answer)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2, bottom: 4),
+                        child: Text(
+                            "To'g'ri javob: ${r.quiz[i].options[r.quiz[i].answer]}. "
+                            "${r.quiz[i].why} Endi shuni o'zingiz bosing.",
+                            style: const TextStyle(
+                                fontSize: 13.5,
+                                height: 1.4,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.success)),
+                      ),
                     if (_picked[i] != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 6),

@@ -6,6 +6,7 @@ import '../../srs.dart';
 import '../../theme.dart';
 import '../../services/tts.dart';
 import '../../widgets/correct_burst.dart';
+import '../../widgets/help_skip.dart';
 import '../../widgets/pressable3d.dart';
 
 /// Bitta pack'ni 4 bosqichda o'rgatuvchi interaktiv oqim:
@@ -645,6 +646,7 @@ class _SpellStageState extends State<SpellStage> {
   final List<int> _picked = [];
   bool? _result;
   int _wrongTries = 0;
+  bool _shown = false; // "Bilmayman" - to'g'ri yozilishi ko'rsatilmoqda
 
   @override
   void initState() {
@@ -662,6 +664,7 @@ class _SpellStageState extends State<SpellStage> {
     _tiles = List.generate(scrambled.length, (k) => _LetterTile(scrambled[k], k));
     _picked.clear();
     _result = null;
+    _shown = false;
     _wrongTries = 0;
     WidgetsBinding.instance.addPostFrameCallback((_) => Tts.instance.speak(word.en, id: 'spell'));
   }
@@ -715,10 +718,42 @@ class _SpellStageState extends State<SpellStage> {
     setState(() => _picked.removeLast());
   }
 
+  /// BILMAYMAN: to'g'ri yozilishi ko'rsatiladi, so'z "qiyin" hisoblanadi
+  /// va shu so'z qaytadan yig'dirilib, haqiqatan yodlatiladi.
+  void _help() {
+    if (_result != null || _shown) return;
+    progress.recordMiss(widget.words[_i].id);
+    setState(() => _shown = true);
+    Tts.instance.speak(widget.words[_i].en, id: 'spell');
+    Future.delayed(const Duration(milliseconds: 2000), () {
+      if (!mounted) return;
+      setState(() => _load(_i));
+    });
+  }
+
+  /// O'TKAZISh: so'z qiyin hisoblanadi, keyingisiga o'tiladi.
+  void _skip() {
+    if (_result != null || _shown) return;
+    progress.recordMiss(widget.words[_i].id);
+    _advance();
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Column(
+        children: [
+          Expanded(child: _content(context)),
+          HelpSkipBar(
+            onHelp: _result == null && !_shown ? _help : null,
+            onSkip: _result == null && !_shown ? _skip : null,
+            helpHint: "so'zning yozilishini ko'rsatadi, keyin o'zingiz yig'asiz",
+            skipHint: "so'z qiyin so'zlarga tushadi",
+          ),
+        ],
+      );
+
+  Widget _content(BuildContext context) {
     final word = widget.words[_i];
-    final built = _picked.map((k) => _tiles[k].ch).join();
+    final built = _shown ? word.en : _picked.map((k) => _tiles[k].ch).join();
     final borderColor = _result == null
         ? Colors.black26
         : _result!
@@ -862,6 +897,7 @@ class _BuildStageState extends State<BuildStage> {
   late List<_LetterTile> _blocks;
   final List<int> _picked = [];
   bool? _result;
+  bool _shown = false; // "Bilmayman" - to'g'ri javob ko'rsatilmoqda
 
   @override
   void initState() {
@@ -878,6 +914,7 @@ class _BuildStageState extends State<BuildStage> {
     _blocks = List.generate(scrambled.length, (k) => _LetterTile(scrambled[k], k));
     _picked.clear();
     _result = null;
+    _shown = false;
     WidgetsBinding.instance
         .addPostFrameCallback((_) => Tts.instance.speak(widget.words[i].en, id: 'build'));
   }
@@ -915,10 +952,44 @@ class _BuildStageState extends State<BuildStage> {
     }
   }
 
+  void _help() {
+    if (_result != null || _shown) return;
+    progress.recordMiss(widget.words[_i].id);
+    setState(() => _shown = true);
+    Tts.instance.speak(widget.words[_i].en, id: 'build');
+    Future.delayed(const Duration(milliseconds: 2200), () {
+      if (!mounted) return;
+      setState(() => _load(_i));
+    });
+  }
+
+  void _skip() {
+    if (_result != null || _shown) return;
+    progress.recordMiss(widget.words[_i].id);
+    if (_i + 1 < widget.words.length) {
+      setState(() => _i++);
+      _load(_i);
+    } else {
+      widget.onDone();
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Column(
+        children: [
+          Expanded(child: _content(context)),
+          HelpSkipBar(
+            onHelp: _result == null && !_shown ? _help : null,
+            onSkip: _result == null && !_shown ? _skip : null,
+            helpHint: "to'g'ri javobni ko'rsatadi, keyin o'zingiz yig'asiz",
+            skipHint: "ibora qiyin so'zlarga tushadi",
+          ),
+        ],
+      );
+
+  Widget _content(BuildContext context) {
     final word = widget.words[_i];
-    final built = _picked.map((k) => _blocks[k].ch).join(' ');
+    final built = _shown ? word.en : _picked.map((k) => _blocks[k].ch).join(' ');
     return Padding(
       padding: const EdgeInsets.all(20),
       child: SingleChildScrollView(

@@ -142,14 +142,15 @@ class ExamBuilder {
       : rnd = random ?? Random();
 
   /// Nechta savol (unit soniga qarab, lekin charchatmaydigan chegara).
-  static int wordTarget(int n) => min(24, 6 + 3 * n);
-  static int grammarTarget(int n) => min(18, 4 + 2 * n);
-  static int sentenceTarget(int n) => min(8, 2 + n);
+  static int wordTarget(int n) => min(60, 14 + 4 * n);
+  static int grammarTarget(int n) => min(32, 6 + 3 * n);
+  static int sentenceTarget(int n) => min(16, 4 + n);
 
-  /// Unit imtihoni: shu unitdan lug'at 15, grammatika 10, gap 6 +
-  /// OLDINGI unitlardan takror: lug'at 6, grammatika 4, gap 2.
-  static const int unitWords = 15, unitGrammar = 10, unitSentences = 6;
-  static const int oldWords = 6, oldGrammar = 4, oldSentences = 2;
+  /// Unit imtihoni: shu unitdan lug'at 30, grammatika 16, gap 10 +
+  /// OLDINGI unitlardan takror: lug'at 14, grammatika 8, gap 5.
+  /// (Ilgari 15/10/6 va 6/4/2 edi - imtihon juda qisqa, yodlatmasdi.)
+  static const int unitWords = 30, unitGrammar = 16, unitSentences = 10;
+  static const int oldWords = 14, oldGrammar = 8, oldSentences = 5;
 
   /// [single] - unit oxiridagi imtihon: [uptoUnit] asosiy, oldingi
   /// unitlar (1..N-1) takror sifatida qo'shiladi.
@@ -293,8 +294,10 @@ class ExamBuilder {
     final wordItems = <ExamItem>[];
     for (var i = 0; i < pickedWords.length; i++) {
       final s = pickedWords[i];
-      // Navbatma-navbat: tanlash (uz->en) va harflab yozish.
-      final f = i.isEven ? AskFormat.produce : AskFormat.build;
+      // Uch xil shakl navbatma-navbat: inglizchani tanish (en->uz),
+      // o'zbekchadan eslash (uz->en) va harflab yozish. Bir xil so'z
+      // har xil yo'ldan o'tsa, yaxshiroq yodda qoladi.
+      final f = const [AskFormat.choice, AskFormat.produce, AskFormat.build][i % 3];
       final q = buildQuestion(s, f, pool, rnd) ??
           buildQuestion(s, AskFormat.produce, pool, rnd);
       if (q == null) continue;

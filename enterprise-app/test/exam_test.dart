@@ -213,9 +213,10 @@ void main() {
       await t.pump(const Duration(milliseconds: 1400));
     }
     await t.pump(const Duration(seconds: 2));
-    // Birinchi band xato -> oxirida yana so'raldi -> jami +1.
+    // Birinchi band xato -> oxirida yana IKKI marta so'raladi (bir marta
+    // tasodifan topish yodlash emas) -> jami +2.
     final plan = await ExamBuilder(book: app.book, mastery: app.mastery).build(1);
-    expect(answered, plan.items.length + 1);
+    expect(answered, plan.items.length + 2);
     expect(find.textContaining('Hali o\'tmadingiz'), findsNothing,
         reason: 'bitta xato 90% dan tushirmaydi');
     expect(find.textContaining('1 ta savolda xato qildingiz'), findsOneWidget);
