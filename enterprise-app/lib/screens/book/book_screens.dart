@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../coach/coach_card.dart';
 
 import '../../book_content.dart';
 import '../../levels.dart';
@@ -226,6 +227,8 @@ class _BookUnitsScreenState extends State<BookUnitsScreen> {
                   "taqvimi - qiziqarli qo'shimchalar. O'qish uchun shart emas.",
             ],
           ),
+          const EntranceFade(child: CoachCard()),
+          const SizedBox(height: 10),
           // MNEMONIKA XARITASI - kitobni muddatda tugatish rejasi.
           const EntranceFade(child: PlanHomeCard()),
           // YIG'MA IMTIHON - unit tugagach 1..N.

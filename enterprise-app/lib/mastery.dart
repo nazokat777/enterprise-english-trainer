@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'coach/coach.dart';
+
 // O'ZLAShTIRISH YADROSI — "bu odam nimani biladi, nimani bilmaydi".
 //
 // Nega alohida model kerak edi:
@@ -277,6 +279,7 @@ class MasteryStore extends ChangeNotifier {
     if (en.isNotEmpty) m.en = en;
     if (uz.isNotEmpty) m.uz = uz;
     m.schedule(ok, format, now);
+    CoachStore.instance.note(format, ok, nowMs: now);
     if (ok) {
       m.correct += 1;
       m.passed.add(format);

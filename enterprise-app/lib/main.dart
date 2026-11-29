@@ -5,6 +5,7 @@ import 'theme.dart';
 import 'stats.dart';
 import 'content.dart';
 import 'book_content.dart';
+import 'coach/coach.dart';
 import 'mastery.dart';
 import 'mistakes.dart';
 import 'plan/plan_store.dart';
@@ -53,6 +54,7 @@ Future<void> main() async {
     Tts.instance.preload(),
     Pron.load(),
     mastery.load(),
+    CoachStore.instance.load(),
     repo.load(),
     book.loadIndex(),
     // Qaysi darajalarda KITOB borligi — daraja tanlagichi shunga

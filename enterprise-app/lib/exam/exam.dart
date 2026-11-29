@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../book_content.dart';
 import '../drill/drill_item.dart';
+import '../coach/coach.dart';
 import '../mastery.dart';
 
 /// 📝 YIG'MA IMTIHON — N-unit tugagach 1..N unitlarning HAMMASI.
@@ -297,7 +298,8 @@ class ExamBuilder {
       // Uch xil shakl navbatma-navbat: inglizchani tanish (en->uz),
       // o'zbekchadan eslash (uz->en) va harflab yozish. Bir xil so'z
       // har xil yo'ldan o'tsa, yaxshiroq yodda qoladi.
-      final f = const [AskFormat.choice, AskFormat.produce, AskFormat.build][i % 3];
+      final mix = CoachStore.instance.formatMix();
+      final f = mix[i % mix.length];
       final q = buildQuestion(s, f, pool, rnd) ??
           buildQuestion(s, AskFormat.produce, pool, rnd);
       if (q == null) continue;
