@@ -7,6 +7,7 @@ import '../theme.dart';
 import '../reward/companion.dart';
 import '../reward/reward_widgets.dart';
 import '../widgets/geo_bg.dart';
+import '../irregular/irr_screen.dart';
 import '../sentence_lab/lab_screen.dart';
 import 'grammar_school.dart';
 import 'hard_words_screen.dart';
@@ -57,6 +58,7 @@ class _AppShellState extends State<AppShell> {
     (Icons.priority_high_rounded, 'Qiyin so\'zlar'),
     (Icons.auto_stories_rounded, 'Grammatika maktabi'),
     (Icons.extension_rounded, 'Gap ustaxonasi'),
+    (Icons.psychology_rounded, "Noto'g'ri fe'llar"),
     (Icons.rule_rounded, 'Grammatika'),
     (Icons.account_tree_rounded, 'So\'z yasalishi'),
     (Icons.forum_rounded, 'Suhbatlar'),
@@ -75,6 +77,7 @@ class _AppShellState extends State<AppShell> {
     "Yulduzli va unutilgan so'zlar",
     "Har qoida batafsil tushuntirilgan",
     "Gap qurish: hikoya, ranglar, o'yin",
+    "Oilalar va hikoyalar bilan yodlash",
     "Qoidalar va misollar",
     "Qo'shimchali so'zlar",
     "Kitobdagi dialoglar",
@@ -294,16 +297,18 @@ class _AppShellState extends State<AppShell> {
       case 6:
         return const SentenceLabScreen(); // gap qurish ustaxonasi
       case 7:
-        return const LevelGrammarScreen(); // daraja grammatikasi
+        return const IrregularVerbsScreen(); // noto'g'ri fe'llar oilalari
       case 8:
-        return const LevelWordFormationScreen(); // so'z oilalari
+        return const LevelGrammarScreen(); // daraja grammatikasi
       case 9:
-        return const ConversationsScreen(); // kitobdagi barcha dialoglar
+        return const LevelWordFormationScreen(); // so'z oilalari
       case 10:
-        return const TutorSetupScreen(); // AI o'qituvchi: fe'l, ovoz, so'ng suhbat
+        return const ConversationsScreen(); // kitobdagi barcha dialoglar
       case 11:
-        return const SettingsScreen();
+        return const TutorSetupScreen(); // AI o'qituvchi: fe'l, ovoz, so'ng suhbat
       case 12:
+        return const SettingsScreen();
+      case 13:
         return const HelpScreen();
       default:
         return _Placeholder(title: _items[_sel].$2);
