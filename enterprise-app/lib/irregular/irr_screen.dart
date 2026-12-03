@@ -430,9 +430,9 @@ class _IrrLessonScreenState extends State<IrrLessonScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Wrap(spacing: 8, runSpacing: 4, children: [
-                    _form(v.v1, const Color(0xFF2563EB)),
-                    _form(v.v2, const Color(0xFFDC2626)),
-                    _form(v.v3, const Color(0xFF16A34A)),
+                    _form(v.v1, const Color(0xFF2563EB), v.pron(0)),
+                    _form(v.v2, const Color(0xFFDC2626), v.pron(1)),
+                    _form(v.v3, const Color(0xFF16A34A), v.pron(2)),
                   ]),
                   const SizedBox(height: 4),
                   Text('🔊 ${v.uz}${v.note.isEmpty ? '' : '  (${v.note})'}',
@@ -448,16 +448,22 @@ class _IrrLessonScreenState extends State<IrrLessonScreen> {
     ], _btn('Mashq qilamiz!', () => setState(() => _phase = _Phase.quiz)));
   }
 
-  Widget _form(String t, Color c) => Container(
+  Widget _form(String t, Color c, [String pron = '']) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
           color: c.withValues(alpha: 0.14),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: c, width: 1.5),
         ),
-        child: Text(t,
-            style: TextStyle(
-                fontWeight: FontWeight.w800, fontSize: 17, color: c)),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(t,
+              style: TextStyle(
+                  fontWeight: FontWeight.w800, fontSize: 17, color: c)),
+          if (pron.isNotEmpty)
+            Text(pron,
+                style: TextStyle(
+                    fontSize: 12.5, fontStyle: FontStyle.italic, color: c)),
+        ]),
       );
 
   Widget _quiz(BuildContext context) {
@@ -628,9 +634,9 @@ class _IrrLessonScreenState extends State<IrrLessonScreen> {
               style: TextStyle(fontWeight: FontWeight.w900, color: c)),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 4, children: [
-            _form(v.v1, const Color(0xFF2563EB)),
-            _form(v.v2, const Color(0xFFDC2626)),
-            _form(v.v3, const Color(0xFF16A34A)),
+            _form(v.v1, const Color(0xFF2563EB), v.pron(0)),
+            _form(v.v2, const Color(0xFFDC2626), v.pron(1)),
+            _form(v.v3, const Color(0xFF16A34A), v.pron(2)),
           ]),
           TextButton.icon(
             onPressed: () => Tts.instance.speak('${v.v1}, ${v.v2}, ${v.v3}'),

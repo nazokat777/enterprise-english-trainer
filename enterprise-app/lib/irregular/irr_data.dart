@@ -16,10 +16,68 @@ class IrrVerb {
   const IrrVerb(this.v1, this.v2, this.v3, this.uz, this.obj,
       {this.sub = 'I', this.note = ''});
 
+  /// O'zbek harflarida o'qilishi: i = 0 (1-shakl), 1, 2.
+  String pron(int i) {
+    final w = i == 0 ? v1 : (i == 1 ? v2 : v3);
+    if (v1 == 'read' && i > 0) return 'red';
+    return kIrrPron[w] ?? '';
+  }
+
   String get have => sub == 'It' || sub == 'He' || sub == 'She' ? 'has' : 'have';
   String get pastSentence => 'Yesterday $sub ___ $obj.';
   String get perfectSentence => '$sub $have ___ $obj.';
 }
+
+/// Fe'l shakllarining o'qilishi (o'zbek harflarida, britancha).
+/// "th" tovushi "s" bilan, "w" tovushi "u" bilan yoziladi.
+const Map<String, String> kIrrPron = {
+  'cut': 'kat', 'put': 'put', 'hit': 'hit', 'shut': 'shat',
+  'hurt': 'hert', 'cost': 'kost', 'read': 'rid',
+  'buy': 'bay', 'bought': 'bot', 'bring': 'bring', 'brought': 'brot',
+  'think': 'sink', 'thought': 'sot', 'catch': 'kech', 'caught': 'kot',
+  'teach': 'tich', 'taught': 'tot', 'fight': 'fayt', 'fought': 'fot',
+  'keep': 'kip', 'kept': 'kept', 'sleep': 'slip', 'slept': 'slept',
+  'feel': 'fil', 'felt': 'felt', 'leave': 'liv', 'left': 'left',
+  'send': 'send', 'sent': 'sent', 'spend': 'spend', 'spent': 'spent',
+  'build': 'bild', 'built': 'bilt',
+  'sing': 'sing', 'sang': 'seng', 'sung': 'sang',
+  'drink': 'drink', 'drank': 'drenk', 'drunk': 'drank',
+  'swim': 'suim', 'swam': 'suem', 'swum': 'suam',
+  'begin': 'bigin', 'began': 'bigen', 'begun': 'bigan',
+  'ring': 'ring', 'rang': 'reng', 'rung': 'rang',
+  'run': 'ran', 'ran': 'ren',
+  'know': 'nou', 'knew': 'nyu', 'known': 'noun',
+  'grow': 'grou', 'grew': 'gru', 'grown': 'groun',
+  'throw': 'srou', 'threw': 'sru', 'thrown': 'sroun',
+  'fly': 'flay', 'flew': 'flu', 'flown': 'floun',
+  'draw': 'dro', 'drew': 'dru', 'drawn': 'dron',
+  'blow': 'blou', 'blew': 'blu', 'blown': 'bloun',
+  'take': 'teyk', 'took': 'tuk', 'taken': 'teykn',
+  'break': 'breyk', 'broke': 'brouk', 'broken': 'broukn',
+  'speak': 'spik', 'spoke': 'spouk', 'spoken': 'spoukn',
+  'choose': 'chuz', 'chose': 'chouz', 'chosen': 'chouzn',
+  'steal': 'stil', 'stole': 'stoul', 'stolen': 'stouln',
+  'wake': 'ueyk', 'woke': 'uouk', 'woken': 'uoukn',
+  'write': 'rayt', 'wrote': 'rout', 'written': 'ritn',
+  'drive': 'drayv', 'drove': 'drouv', 'driven': 'drivn',
+  'ride': 'rayd', 'rode': 'roud', 'ridden': 'ridn',
+  'eat': 'it', 'ate': 'et', 'eaten': 'itn',
+  'give': 'giv', 'gave': 'geyv', 'given': 'givn',
+  'forget': 'foget', 'forgot': 'fogot', 'forgotten': 'fogotn',
+  'be': 'bi', 'was': 'uoz', 'been': 'bin',
+  'have': 'hev', 'had': 'hed',
+  'do': 'du', 'did': 'did', 'done': 'dan',
+  'go': 'gou', 'went': 'uent', 'gone': 'gon',
+  'see': 'si', 'saw': 'so', 'seen': 'sin',
+  'come': 'kam', 'came': 'keym',
+  'get': 'get', 'got': 'got', 'make': 'meyk', 'made': 'meyd',
+  'say': 'sey', 'said': 'sed', 'tell': 'tel', 'told': 'tould',
+  'find': 'faynd', 'found': 'faund', 'win': 'uin', 'won': 'uan',
+  'sit': 'sit', 'sat': 'set', 'stand': 'stend', 'stood': 'stud',
+  'hear': 'hia', 'heard': 'herd', 'meet': 'mit', 'met': 'met',
+  'pay': 'pey', 'paid': 'peyd', 'lose': 'luz', 'lost': 'lost',
+  'sell': 'sel', 'sold': 'sould', 'mean': 'min', 'meant': 'ment',
+};
 
 class IrrFamily {
   final String id, emoji, title, pattern, story;

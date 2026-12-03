@@ -82,4 +82,17 @@ void main() {
       expect(LabStore.instance.stars('irr_${f.id}'), 3);
     });
   }
+
+  test("har bir fe'l shaklining o'qilishi bor", () {
+    for (final f in kIrrFamilies) {
+      for (final v in f.verbs) {
+        for (var i = 0; i < 3; i++) {
+          expect(v.pron(i), isNotEmpty, reason: '${v.v1} #$i');
+        }
+      }
+    }
+    final read = kIrrFamilies.first.verbs.firstWhere((v) => v.v1 == 'read');
+    expect(read.pron(0), 'rid');
+    expect(read.pron(1), 'red');
+  });
 }
