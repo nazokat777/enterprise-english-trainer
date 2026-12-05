@@ -5,7 +5,12 @@
 // qiladi, funksiya kalitni qo'shib Google'ga uzatadi.
 //
 //   GET  /api/tutor  -> {ok: true|false}  (kalit sozlanganmi)
-//   POST /api/tutor  -> Gemini generateContent javobi (o'zgarishsiz)
+//   POST /api/tutor  -> Gemini generateContent shaklidagi javob
+//
+// Ikkita ta'minotchi: ANTHROPIC_API_KEY bo'lsa Claude (Sonnet 5.5, past
+// "effort" - tez va arzon) ishlatiladi, yo'q bo'lsa GEMINI_API_KEY (Gemini).
+// Ilova har ikki holatda ham bir xil Gemini shaklidagi so'rov/javob bilan
+// ishlaydi - proksi o'zi tarjima qiladi.
 
 const MODELS = new Set([
   'gemini-2.5-flash',
@@ -16,15 +21,73 @@ const MODELS = new Set([
 const MAX_BODY = 40000; // belgi: suhbat tarixi + tizim ko'rsatmasi uchun yetarli
 const MAX_OUT_TOKENS = 600;
 
+const CLAUDE_MODEL = 'claude-sonnet-5-5';
+const CLAUDE_MAX_TOKENS = 1500; // fikrlash tokenlari ham shu ichida
+
+// Gemini shakli -> Claude, so'ng javobni yana Gemini shakliga qaytaradi.
+async function askClaude(key, body) {
+  const sys = ((body.system_instruction || {}).parts || [])
+    .map((p) => (p && p.text) || '')
+    .join('\n')
+    .trim();
+  const messages = [];
+  for (const c of body.contents || []) {
+    const text = ((c && c.parts) || []).map((p) => (p && p.text) || '').join('');
+    if (!text.trim()) continue;
+    const role = c.role === 'model' ? 'assistant' : 'user';
+    const last = messages[messages.length - 1];
+    if (last && last.role === role) last.content += '\n' + text; // ketma-ket bir xil rol
+    else messages.push({ role, content: text });
+  }
+  if (!messages.length || messages[0].role !== 'user') {
+    return { ok: false, status: 400, message: "bo'sh suhbat" };
+  }
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+      },
+      body: JSON.stringify({
+        model: CLAUDE_MODEL,
+        max_tokens: CLAUDE_MAX_TOKENS,
+        ...(sys ? { system: sys } : {}),
+        output_config: { effort: 'low' },
+        messages,
+      }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      return {
+        ok: false,
+        status: r.status,
+        message: (j.error && j.error.message) || 'Claude xatosi',
+      };
+    }
+    const text = (j.content || [])
+      .filter((b) => b.type === 'text')
+      .map((b) => b.text)
+      .join('')
+      .trim();
+    if (!text) return { ok: false, status: 502, message: 'Claude javob bermadi' };
+    return { ok: true, json: { candidates: [{ content: { role: 'model', parts: [{ text }] } }] } };
+  } catch (e) {
+    return { ok: false, status: 502, message: "Claude'ga ulanib bo'lmadi" };
+  }
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const key = process.env.GEMINI_API_KEY;
+  const claudeKey = process.env.ANTHROPIC_API_KEY;
 
   if (req.method === 'GET') {
-    return res.status(200).json({ ok: Boolean(key) });
+    return res.status(200).json({ ok: Boolean(key || claudeKey) });
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
-  if (!key) return res.status(503).json({ error: { message: 'AI kaliti serverda sozlanmagan' } });
+  if (!key && !claudeKey) return res.status(503).json({ error: { message: 'AI kaliti serverda sozlanmagan' } });
 
   // Boshqa saytlar kvotani sarflamasin (to'liq himoya emas, lekin oddiy suiiste'molni to'sadi).
   const host = req.headers.host || '';
@@ -39,6 +102,13 @@ module.exports = async (req, res) => {
   }
   if (!body || typeof body !== 'object') return res.status(400).json({ error: 'body' });
   if (JSON.stringify(body).length > MAX_BODY) return res.status(413).json({ error: 'size' });
+
+  if (claudeKey) {
+    const out = await askClaude(claudeKey, body);
+    if (out.ok) return res.status(200).json(out.json);
+    if (!key) return res.status(out.status).json({ error: { message: out.message } });
+    // Claude ishlamasa va Gemini kaliti ham bo'lsa - Gemini'ga o'tamiz.
+  }
 
   const model = MODELS.has(body.model) ? body.model : 'gemini-2.5-flash';
   const payload = {
